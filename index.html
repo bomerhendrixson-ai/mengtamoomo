@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>蓝蓝的小空间</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Orbitron:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* === 皮肤系统核心变量 === */
+            --skin-h: 200;       
+            --skin-s: 90%;       
+            --glass-opacity: 0.9;
+
+            /* === 自动配色方案 === */
+            --main-color: hsl(var(--skin-h), var(--skin-s), 45%);       
+            --sub-color: hsl(var(--skin-h), var(--skin-s), 75%);        
+            --text-color: hsl(var(--skin-h), 60%, 20%);                 
+            --text-sub: hsl(var(--skin-h), 30%, 50%);                   
+            
+            /* 通透发光色 */
+            --glow-color: hsla(var(--skin-h), 60%, 85%, 1);
+
+            --bg-grad-1: hsl(var(--skin-h), 40%, 96%);                  
+            --bg-grad-2: hsl(var(--skin-h), 50%, 90%);                  
+            --container-bg: hsla(var(--skin-h), 60%, 99%, var(--glass-opacity)); 
+            
+            --shadow-color: hsla(var(--skin-h), 80%, 50%, 0.2);         
+            --border-color: hsla(var(--skin-h), 80%, 80%, 0.5);         
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Noto Sans SC', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body {
+            background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-1));
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-color);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+            overflow-y: auto;
+            transition: background 0.5s;
+        }
+        
+        /* 滚动条美化 */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: var(--sub-color); border-radius: 4px; }
+        
+        /* === 顶部控制栏 === */
+        .top-controls {
+            position: fixed; top: 20px; left: 20px; z-index: 100;
+            display: flex; flex-direction: column; gap: 10px;
+            align-items: flex-start;
+        }
+        .control-row { display: flex; gap: 10px; align-items: center; }
+        
+        .control-btn {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 8px 15px; border-radius: 20px;
+            color: var(--main-color); font-size: 0.9rem;
+            cursor: pointer; border: 1px solid var(--sub-color);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: 0.3s; display: flex; align-items: center; gap: 8px;
+        }
+        .control-btn:hover { background: white; transform: translateY(-2px); }
+        
+        /* 皮肤颜色选择器 */
+        .color-picker-wrapper {
+            position: relative; width: 36px; height: 36px; border-radius: 50%;
+            overflow: hidden; border: 2px solid white; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .color-picker-wrapper:hover { transform: scale(1.1); }
+        input[type="color"] {
+            position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            padding: 0; margin: 0; border: none; cursor: pointer;
+        }
+
+        .slider-container {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 5px 15px; border-radius: 20px;
+            display: flex; align-items: center; gap: 8px;
+            border: 1px solid var(--sub-color);
+            font-size: 0.8rem; color: var(--main-color);
+        }
+        input[type=range] {
+            accent-color: var(--main-color);
+            width: 100px; cursor: pointer;
+        }
+
+        /* === 主容器 === */
+        .container {
+            position: relative; z-index: 2; text-align: center; width: 100%; max-width: 1200px;
+            margin: 0 auto; padding: 30px;
+            background: var(--container-bg);
+            border-radius: 25px;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px var(--shadow-color);
+            border: 1px solid var(--border-color);
+            display: flex; flex-direction: column;
+            transition: background 0.3s;
+        }
+        
+        /* 标题 (高亮发光修正版) === */
+        .title-box {
+            display: flex; justify-content: center; align-items: center; gap: 15px;
+            margin-bottom: 20px;
+        }
+        .title-icon { font-size: 2rem; color: var(--main-color); }
+        #main-title-input {
+            font-family: 'Orbitron', sans-serif; font-size: 2rem; color: var(--main-color);
+            background: transparent; border: none; border-bottom: 2px dashed transparent;
+            text-align: center; width: 400px; outline: none; transition: 0.3s;
+            font-weight: bold;
+            text-shadow: 
+                0 0 2px rgba(255,255,255,0.8),
+                0 0 15px var(--glow-color),
+                0 0 25px var(--glow-color);
+        }
+        #main-title-input:hover, #main-title-input:focus {
+            border-bottom-color: var(--sub-color);
+        }
+        
+        /* 通用组件 */
+        .btn {
+            padding: 8px 20px; 
+            background: linear-gradient(135deg, var(--sub-color), var(--main-color));
+            color: white; border: none; border-radius: 50px; cursor: pointer; transition: all 0.3s ease;
+            box-shadow: 0 4px 15px var(--shadow-color); font-family: 'Orbitron', sans-serif;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+        .btn-full { width: 100%; border-radius: 12px; margin-top: 10px; }
+        
+        /* 危险操作按钮（红色系） */
+        .btn-danger {
+            background: linear-gradient(135deg, #ef5350, #c62828);
+            box-shadow: 0 4px 15px rgba(239, 83, 80, 0.4);
+        }
+        /* 功能按钮（蓝色/紫色系） */
+        .btn-func {
+            background: linear-gradient(135deg, #7e57c2, #5e35b1);
+            box-shadow: 0 4px 15px rgba(126, 87, 194, 0.4);
+        }
+        
+        /* 弹窗专用按钮 */
+        .modal-actions { display: flex; gap: 15px; justify-content: center; margin-top: 25px; }
+        .btn-cancel { background: #f0f0f0; color: #666; box-shadow: none; border: 1px solid #ccc; }
+        .btn-cancel:hover { background: #e0e0e0; transform: translateY(-1px); }
+        .btn-confirm-del { background: linear-gradient(135deg, #ff8a65, #ff5722); color: white; box-shadow: 0 4px 15px rgba(255, 87, 34, 0.3); }
+
+        .input-style {
+            width: 100%; padding: 10px; border-radius: 12px;
+            background: rgba(255, 255, 255, 0.7); border: 1px solid var(--border-color);
+            color: var(--text-color); outline: none; transition: 0.3s;
+        }
+        .input-style:focus { background: rgba(255, 255, 255, 1); border-color: var(--main-color); }
+
+        /* === 布局网格 === */
+        .dashboard { display: flex; flex-direction: column; gap: 25px; padding-bottom: 20px; }
+        .row-container { display: grid; gap: 25px; }
+        .row-1 { grid-template-columns: 1fr 1fr; min-height: 350px; }
+        .row-2 { grid-template-columns: 1fr; min-height: 400px; }
+        .row-3 { grid-template-columns: 1fr 1fr; min-height: 450px; }
+        .row-4 { grid-template-columns: 1fr; }
+
+        .module {
+            background: rgba(255, 255, 255, max(0.2, calc(var(--glass-opacity) - 0.3)));
+            border-radius: 20px; padding: 20px;
+            border: 1px solid var(--border-color); display: flex; flex-direction: column;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05); position: relative;
+            transition: background 0.3s;
+        }
+        .module h3 {
+            font-family: 'Orbitron', sans-serif; color: var(--main-color); margin-bottom: 15px;
+            font-size: 1.2rem; display: flex; align-items: center; gap: 10px;
+            border-bottom: 2px solid var(--sub-color); padding-bottom: 10px;
+        }
+        .module-content { flex: 1; overflow-y: hidden; display: flex; flex-direction: column; }
+        .scrollable-list { flex: 1; overflow-y: auto; padding-right: 5px; margin-bottom: 10px; }
+
+        /* 列表项 */
+        .list-item {
+            background: rgba(255, 255, 255, 0.7); padding: 12px; border-radius: 10px; margin-bottom: 10px;
+            border: 1px solid var(--border-color); cursor: pointer; transition: 0.2s; text-align: left; position: relative;
+        }
+        .list-item:hover { border-color: var(--sub-color); background: rgba(255,255,255,0.9); }
+        .delete-icon { 
+            position: absolute; right: 10px; top: 10px; 
+            width: 24px; height: 24px; line-height: 24px; text-align: center;
+            color: var(--sub-color); cursor: pointer; z-index: 10;
+            border-radius: 50%; transition: 0.2s;
+        }
+        .delete-icon:hover { color: #ff5722; background: rgba(255,255,255,0.8); }
+        .diary-title { font-weight: bold; color: var(--main-color); margin-bottom: 4px; padding-right: 25px; }
+        .diary-preview { font-size: 0.85rem; color: var(--text-sub); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+        /* 全息记录仪新样式 */
+        .rec-preview-card {
+            background: rgba(255, 255, 255, 0.6); padding: 12px; border-radius: 12px;
+            margin-bottom: 10px; cursor: pointer; transition: all 0.2s;
+            border: 1px solid var(--border-color); position: relative;
+        }
+        .rec-preview-card:hover { transform: translateY(-2px); border-color: var(--main-color); background: rgba(255,255,255,0.9); }
+        .rec-prev-line {
+            display: flex; align-items: center; gap: 8px; font-size: 0.9rem; margin-bottom: 4px;
+            overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-right: 20px;
+        }
+        .rec-tag { 
+            font-weight: bold; font-size: 0.8rem; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; 
+        }
+        .rec-q-tag { background: rgba(2, 136, 209, 0.1); color: var(--main-color); }
+        .rec-a-tag { background: rgba(0, 0, 0, 0.05); color: var(--text-sub); }
+        .rec-divider { height: 1px; background: var(--border-color); margin: 6px 0; border-style: dashed; }
+        
+        /* 记录仪弹窗布局 - 修复溢出问题 */
+        .rec-modal-split { 
+            display: flex; 
+            gap: 20px; 
+            flex: 1; /* 占据除标题和按钮外的剩余空间 */
+            min-height: 0; /* 关键：允许Flex子项收缩到小于内容的高度 */
+            margin-bottom: 15px; /* 给下方按钮留出间距 */
+        }
+        .rec-modal-col { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            height: 100%;
+        }
+        .rec-modal-label { font-weight: bold; color: var(--main-color); margin-bottom: 8px; }
+        .rec-modal-textarea { 
+            flex: 1; /* 撑满列的剩余高度 */
+            width: 100%;
+            resize: none; 
+            padding: 15px; 
+            border-radius: 12px; 
+            border: 1px solid var(--border-color); 
+            background: rgba(255,255,255,0.5); 
+            font-size: 1rem; 
+            line-height: 1.5; 
+            color: var(--text-color); 
+        }
+        .rec-modal-textarea:focus { background: white; border-color: var(--main-color); outline: none; }
+
+        /* 肯定墙 */
+        .wall-display {
+            flex: 1; border: 2px dashed var(--sub-color); border-radius: 15px; position: relative; overflow: hidden;
+            background-color: rgba(255, 255, 255, 0.5); background-size: cover; background-position: center; cursor: pointer; min-height: 300px;
+            transition: background-image 0.5s ease;
+        }
+        .danmu {
+            position: absolute; white-space: nowrap; font-size: 0.9rem; font-weight: bold; color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.6); cursor: pointer; user-select: none; animation: moveLeft linear infinite; padding: 4px 8px;
+            opacity: var(--danmu-opacity, 1);
+            display: inline-block;
+        }
+        @keyframes moveLeft { from { left: 100%; transform: translateX(0); } to { left: 0; transform: translateX(-100%); } }
+
+        /* 预设列表样式 */
+        .preset-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255,255,255,0.7); margin-bottom: 8px; padding: 10px;
+            border-radius: 8px; border: 1px solid var(--border-color);
+        }
+        .preset-info { text-align: left; }
+        .preset-name { font-weight: bold; color: var(--main-color); }
+        .preset-desc { font-size: 0.8rem; color: var(--text-sub); }
+        .preset-actions { display: flex; gap: 5px; }
+        .btn-mini { padding: 4px 10px; font-size: 0.8rem; }
+
+        /* 生活管理 */
+        .life-container { display: flex; flex-direction: column; gap: 15px; height: 100%; }
+        .calendar-box { flex: 1.5; background: rgba(255, 255, 255, 0.6); border-radius: 15px; padding: 10px; border: 1px solid var(--border-color); display: flex; flex-direction: column; }
+        .cal-header { display: flex; justify-content: space-between; color: var(--main-color); font-weight: bold; margin-bottom: 10px; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; flex: 1; }
+        .cal-cell { display: flex; align-items: center; justify-content: center; border-radius: 8px; font-size: 0.9rem; cursor: pointer; aspect-ratio: 1/1; color: var(--text-color); }
+        .cal-cell.today { background: var(--sub-color); color: white; font-weight: bold; }
+        .cal-cell.has-data { border: 2px solid var(--main-color); }
+        .water-box { flex: 1; background: linear-gradient(135deg, var(--bg-grad-1), #ffffff); border-radius: 15px; padding: 15px; border: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+        .water-circle { width: 90px; height: 90px; border-radius: 50%; background: conic-gradient(var(--main-color) 0% 0%, #eee 0% 100%); display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 5px 15px var(--shadow-color); flex-shrink: 0; }
+        .water-inner { width: 75px; height: 75px; background: white; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--main-color); }
+
+        /* 番茄钟 */
+        .pomodoro-layout { display: flex; flex-direction: column; gap: 15px; height: 100%; }
+        .pomo-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .pomo-settings, .pomo-stats { width: 200px; padding: 10px; background: rgba(255,255,255,0.6); border-radius: 12px; }
+        .pomo-input { width: 60px; padding: 5px; border-radius: 5px; border: 1px solid var(--sub-color); text-align: center; margin-right: 5px; }
+        .pomo-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+        .pomo-circle {
+            width: 140px; height: 140px; border-radius: 50%;
+            background: conic-gradient(var(--main-color) 0% 0%, #eee 0% 100%);
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 0 20px var(--shadow-color); transition: background 0.5s;
+        }
+        .pomo-inner { width: 120px; height: 120px; background: white; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .timer-display { font-size: 2rem; font-family: 'Orbitron'; color: var(--main-color); font-weight: bold; }
+        .timer-status { font-size: 0.8rem; color: var(--text-sub); }
+        .pomo-controls { display: flex; gap: 10px; }
+
+        /* 声音控制区域优化 */
+        .sound-control-group {
+            display: flex; flex-direction: column; gap: 8px; margin-top: 10px; width: 100%;
+        }
+        .sound-row {
+            display: flex; align-items: center; gap: 10px; justify-content: center;
+            background: rgba(255,255,255,0.5); padding: 8px; border-radius: 10px;
+        }
+        .upload-icon { cursor: pointer; color: var(--sub-color); display: flex; align-items: center; gap: 5px; font-size: 0.85rem; }
+        .vol-slider {
+            width: 80px; accent-color: var(--sub-color); cursor: pointer; height: 4px;
+        }
+        .success-mark {
+            color: #4caf50; font-size: 0.9rem; margin-top: 5px; 
+            display: none; align-items: center; justify-content: center; gap: 5px;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 时间轴 */
+        .timeline-box {
+            position: relative; width: 100%; height: 60px;
+            background: linear-gradient(to bottom, #f9f9f9, #e0e0e0);
+            border-radius: 8px; border: 1px solid #ccc;
+            margin-top: auto; overflow: hidden;
+        }
+        .timeline-grid { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; }
+        .timeline-hour {
+            flex: 1; border-right: 1px solid rgba(0,0,0,0.1);
+            display: flex; align-items: flex-end; justify-content: center;
+            font-size: 0.7rem; color: #999; padding-bottom: 2px;
+            background: rgba(255,255,255,0.3);
+        }
+        .timeline-hour:nth-child(even) { background: rgba(255,255,255,0.6); }
+        .timeline-bar-overlay { position: absolute; top: 0; height: 100%; background: var(--main-color); opacity: 0.6; border-left: 1px solid rgba(255,255,255,0.5); pointer-events: none; }
+
+        /* 待办清单 */
+        .todo-item { display: flex; align-items: center; gap: 10px; padding: 8px; background: white; border-radius: 8px; margin-bottom: 5px; border: 1px solid var(--sub-color); }
+        .todo-item.done { opacity: 0.6; }
+        .todo-item.done span { text-decoration: line-through; color: #aaa; }
+        .todo-checkbox { width: 18px; height: 18px; accent-color: var(--main-color); cursor: pointer; }
+        .todo-text { flex: 1; font-size: 0.9rem; text-align: left; color: var(--text-color); }
+        
+        /* 弹窗通用 */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { 
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-radius: 25px; 
+            padding: 30px; 
+            width: 400px; 
+            max-width: 90%;
+            border: 1px solid var(--border-color); 
+            position: relative; 
+            box-shadow: 0 10px 40px var(--shadow-color);
+            text-align: center;
+        }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: var(--sub-color); }
+        .close-modal:hover { color: var(--main-color); }
+
+        .modal-content.read-mode { height: 320px; display: flex; flex-direction: column; }
+        
+        /* 全息记录详情弹窗特定尺寸 - 修复版 */
+        .modal-content.rec-detail-mode { 
+            height: 60vh; /* 使用视口高度比例，适应性更强 */
+            min-height: 550px;
+            width: 700px; 
+            display: flex;         /* 启用Flex布局 */
+            flex-direction: column; /* 垂直排列 */
+        }
+
+        .text-scroll-area {
+            flex: 1; overflow-y: auto; text-align: left; padding: 15px;
+            background: rgba(250, 250, 250, 0.6); border: 1px solid rgba(0,0,0,0.05);
+            border-radius: 12px; margin-top: 15px; white-space: pre-wrap; 
+            color: var(--text-color); box-shadow: inset 0 2px 6px rgba(0,0,0,0.03); 
+            font-size: 1rem; line-height: 1.6;
+        }
+        .text-scroll-area::-webkit-scrollbar { width: 6px; }
+        .text-scroll-area::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+        .edit-modal-btn { position: absolute; top: 20px; left: 20px; font-size: 1.2rem; cursor: pointer; color: var(--sub-color); z-index: 5; }
+        
+        /* 提示 */
+        .toast-popup {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95); padding: 30px 50px; border-radius: 20px;
+            border: 2px solid var(--sub-color); box-shadow: 0 0 30px var(--shadow-color); z-index: 3000; text-align: center;
+            animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); color: var(--main-color); width: 80%;
+        }
+        @keyframes popIn { from { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+
+        /* 手机端适配 */
+        @media screen and (max-width: 768px) {
+            body { padding: 10px; }
+            .top-controls { position: relative; top: 0; left: 0; width: 100%; flex-direction: row; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+            .control-row { justify-content: center; }
+            .container { padding: 15px; width: 100%; }
+            .title-box { flex-direction: column; gap: 5px; }
+            #main-title-input { width: 100%; font-size: 1.5rem; }
+            .row-container { gap: 15px; }
+            .row-1, .row-2, .row-3, .row-4 { grid-template-columns: 1fr; min-height: auto; }
+            
+            /* 记录仪弹窗手机端适配 */
+            .rec-modal-split { flex-direction: column; }
+            .modal-content.rec-detail-mode { height: 90vh; width: 95%; }
+
+            .life-container { height: auto; }
+            .row-4 .module { height: auto !important; padding-bottom: 20px; }
+            .pomodoro-layout { gap: 25px; }
+            .pomo-top { flex-direction: column; align-items: center; gap: 20px; width: 100%; }
+            .pomo-settings { width: 100%; display: flex; justify-content: space-around; align-items: center; padding: 15px; }
+            .pomo-stats { width: 100%; padding: 15px; }
+            .pomo-center { width: 100%; gap: 20px; }
+            .timeline-box { margin-top: 20px; height: 50px; width: 100%; flex-shrink: 0; }
+            .modal-content { padding: 20px; }
+            .btn { padding: 8px 15px; font-size: 0.9rem; }
+            .module { min-height: auto; padding: 15px; }
+            
+            /* 能量肯定墙手机端适配修正 */
+            .wall-display { min-height: 400px; } /* 增加高度以容纳更多弹幕和图片 */
+        }
+
+    </style>
+</head>
+<body>
+    
+    <div class="top-controls">
+        <div class="control-row">
+            <label class="control-btn">
+                <i class="fas fa-image"></i> 壁纸
+                <input type="file" id="global-bg-upload" hidden accept="image/*">
+            </label>
+            <div class="color-picker-wrapper" title="选择你的主题色">
+                <input type="color" id="skin-picker" value="#0288d1">
+            </div>
+        </div>
+
+        <div class="slider-container" title="调节界面透明度">
+            <i class="fas fa-adjust"></i>
+            <input type="range" id="opacity-slider" min="0.1" max="1" step="0.05" value="0.9">
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="title-box">
+            <input type="text" id="main-title-input" value="蓝蓝的小空间">
+            <i class="fas fa-edit" style="color:var(--sub-color); opacity:0.8; font-size:1.2rem;"></i>
+        </div>
+            
+        <div class="dashboard">
+            <!-- Row 1 -->
+            <div class="row-container row-1">
+                <div class="module">
+                    <h3><i class="fas fa-clipboard-list"></i> 规则记录</h3>
+                    <div class="module-content">
+                        <div id="guide-list" class="scrollable-list"></div>
+                        <button class="btn btn-full" id="new-guide-btn">写新规则</button>
+                    </div>
+                </div>
+                <div class="module">
+                    <h3><i class="fas fa-star"></i> 显化记录</h3>
+                    <div class="module-content">
+                        <div id="diary-list" class="scrollable-list"></div>
+                        <button class="btn btn-full" id="open-diary-modal-btn">记录</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row-container row-2">
+                <div class="module" style="padding: 20px;">
+                    <h3><i class="fas fa-database"></i> 全息记录仪</h3>
+                    <div class="module-content">
+                        <!-- 全息记录仪：预览列表模式 -->
+                        <div id="rec-preview-list" class="scrollable-list" style="margin-bottom: 10px;"></div>
+                        <button class="btn btn-full" id="open-new-rec-modal" style="margin-top:auto;">➕ 新建问答</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="row-container row-3">
+                <div class="module">
+                    <h3><i class="fas fa-magic"></i> 能量肯定墙</h3>
+                    <div class="wall-display" id="wall-display">
+                        <div class="wall-placeholder" style="color: var(--text-sub); margin-top: 50px;">
+                            <i class="fas fa-image" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                            点击上传背景图<br>(支持无限容量)
+                        </div>
+                        <div id="danmu-container" style="width:100%; height:100%; position: absolute; top:0; left:0;"></div>
+                        <input type="file" id="bg-upload" accept="image/*" style="display: none;">
+                    </div>
+                    <div class="wall-input-area" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" class="input-style" id="danmu-input" placeholder="输入肯定语 (回车发送)...">
+                            <button class="btn" id="send-danmu">发送</button>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.8rem; color: var(--text-sub); flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center; gap: 5px; flex: 1; min-width: 120px;">
+                                <i class="fas fa-eye-slash"></i>
+                                <input type="range" id="danmu-opacity-slider" min="0" max="1" step="0.1" value="1" style="flex:1;">
+                                <i class="fas fa-eye"></i>
+                            </div>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn btn-func" id="manage-presets-btn" style="padding: 5px 10px; font-size: 0.8rem;">
+                                    <i class="fas fa-save"></i> 预设
+                                </button>
+                                <button class="btn btn-danger" id="clear-danmu-btn" style="padding: 5px 10px; font-size: 0.8rem;">
+                                    <i class="fas fa-trash"></i> 清屏
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module">
+                    <h3><i class="fas fa-heartbeat"></i> 生活管理</h3>
+                    <div class="life-container">
+                        <div class="calendar-box">
+                            <div class="cal-header">
+                                <span id="cal-month-year"></span>
+                                <div><i class="fas fa-chevron-left" id="prev-month" style="cursor:pointer; margin-right:10px;"></i><i class="fas fa-chevron-right" id="next-month" style="cursor:pointer;"></i></div>
+                            </div>
+                            <div class="cal-grid">
+                                <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                                <div id="calendar-days" style="display: contents;"></div>
+                            </div>
+                        </div>
+                        <div class="water-box">
+                            <div class="water-circle" id="water-trigger">
+                                <div class="water-inner"><span id="water-count" style="font-size: 1.5rem; font-weight: bold;">0</span><span style="font-size: 0.7rem; color: #aaa;">/ 8杯</span></div>
+                            </div>
+                            <div style="flex: 1; padding-left: 20px;">
+                                <div style="color: var(--main-color); font-weight: bold;">今日喝水打卡</div>
+                                <div style="font-size: 0.9rem; color: var(--text-sub);">连续达标 <span id="water-streak" style="color: var(--sub-color); font-weight: bold;">0</span> 天</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 4: 时间管理 -->
+            <div class="row-container row-4">
+                <div class="module" style="height: auto;">
+                    <h3><i class="fas fa-hourglass-half"></i> 时间管理中枢</h3>
+                    <div class="module-content">
+                        <div class="pomodoro-layout">
+                            <div class="pomo-top">
+                                <div class="pomo-settings">
+                                    <div style="display:flex; align-items:center; margin-bottom:5px;">
+                                        <label style="width:50px;">专注:</label>
+                                        <input type="number" id="focus-time-in" class="pomo-input" value="25" min="1"> 分钟
+                                    </div>
+                                    <div style="display:flex; align-items:center;">
+                                        <label style="width:50px;">休息:</label>
+                                        <input type="number" id="break-time-in" class="pomo-input" value="5" min="1"> 分钟
+                                    </div>
+                                </div>
+                                <div class="pomo-center">
+                                    <div class="pomo-circle" id="pomo-circle">
+                                        <div class="pomo-inner">
+                                            <div class="timer-display" id="timer-display">25:00</div>
+                                            <div class="timer-status" id="timer-status">准备专注</div>
+                                        </div>
+                                    </div>
+                                    <div class="pomo-controls">
+                                        <button class="btn" id="start-timer">开始</button>
+                                        <button class="btn" id="pause-timer">暂停</button>
+                                        <button class="btn" id="reset-timer" style="background: linear-gradient(135deg, #cfd8dc, #b0bec5);">重置</button>
+                                    </div>
+                                    
+                                    <!-- 新的音频控制面板 -->
+                                    <div class="sound-control-group">
+                                        <div class="sound-row">
+                                            <label class="upload-icon"><i class="fas fa-music"></i> 专注铃声 <input type="file" id="sound-focus" accept="audio/*" style="display:none"></label>
+                                            <input type="range" id="vol-focus" min="1" max="100" value="100" class="vol-slider" title="专注音量">
+                                        </div>
+                                        <div class="sound-row">
+                                            <label class="upload-icon"><i class="fas fa-mug-hot"></i> 休息铃声 <input type="file" id="sound-break" accept="audio/*" style="display:none"></label>
+                                            <input type="range" id="vol-break" min="1" max="100" value="100" class="vol-slider" title="休息音量">
+                                        </div>
+                                        <div id="sound-status" class="success-mark"><i class="fas fa-check-circle"></i> 铃声设置就绪</div>
+                                    </div>
+
+                                </div>
+                                <div class="pomo-stats">
+                                    <div style="text-align:center;">
+                                        <div style="font-size:0.8rem; color:var(--text-sub);">今日专注</div>
+                                        <div style="font-size:2rem; font-weight:bold; color:var(--main-color);" id="focus-count">0</div>
+                                        <div style="font-size:0.8rem; color:var(--text-sub);">次</div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="timeline-box" id="timeline-box">
+                                <div class="timeline-grid">
+                                    <script>
+                                        for(let i=0; i<24; i++) {
+                                            document.write(`<div class="timeline-hour">${i}</div>`);
+                                        }
+                                    </script>
+                                </div>
+                                <div id="timeline-blocks"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- 弹窗部分 -->
+    <div class="modal" id="guide-modal">
+        <div class="modal-content read-mode">
+            <i class="fas fa-edit edit-modal-btn" id="guide-edit-btn" title="编辑内容"></i>
+            <span class="close-modal">&times;</span>
+            <h2 id="modal-title" style="color:var(--main-color);"></h2>
+            <input type="text" id="modal-title-edit" class="input-style" style="display:none; text-align:center; font-weight:bold; color:var(--main-color); font-size:1.5rem; margin-bottom:10px;">
+            <div id="modal-content" class="text-scroll-area"></div>
+            <textarea id="modal-content-edit" class="input-style" style="display:none; flex:1; margin-top:15px; resize:none;"></textarea>
+            <button class="btn btn-full" id="guide-save-edit-btn" style="display:none; margin-top:10px;">保存修改</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="new-guide-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 style="color:var(--main-color);">新建规则</h2>
+            <input type="text" id="new-guide-title" class="input-style" placeholder="标题">
+            <textarea id="new-guide-content" class="input-style" placeholder="内容..." rows="5" style="margin-top:10px;"></textarea>
+            <button class="btn btn-full" id="save-new-guide">保存</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="new-diary-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2 style="color:var(--main-color);">新建显化</h2>
+            <input type="text" id="new-diary-title" class="input-style" placeholder="标题">
+            <textarea id="new-diary-content" class="input-style" placeholder="内容..." rows="5" style="margin-top:10px;"></textarea>
+            <button class="btn btn-full" id="save-new-diary">确认记录</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="diary-detail-modal">
+        <div class="modal-content read-mode">
+            <i class="fas fa-edit edit-modal-btn" id="diary-edit-btn" title="编辑内容"></i>
+            <span class="close-modal">&times;</span>
+            <div id="diary-detail-date" style="color:var(--sub-color); font-size:0.8rem;"></div>
+            <h2 id="diary-detail-title" style="color:var(--main-color);"></h2>
+            <input type="text" id="diary-title-edit" class="input-style" style="display:none; text-align:center; font-weight:bold; color:var(--main-color); font-size:1.5rem; margin-bottom:10px;">
+            <div id="diary-detail-content" class="text-scroll-area"></div>
+            <textarea id="diary-content-edit" class="input-style" style="display:none; flex:1; margin-top:15px; resize:none;"></textarea>
+            <button class="btn btn-full" id="diary-save-edit-btn" style="display:none; margin-top:10px;">保存修改</button>
+        </div>
+    </div>
+    
+    <div class="modal" id="confirm-modal">
+        <div class="modal-content" style="height: auto; min-height: 250px;">
+            <h3 style="color: var(--main-color); margin-bottom: 15px; font-size: 1.3rem;">
+                <i class="fas fa-heart-broken"></i> 温馨提示
+            </h3>
+            <p style="color: var(--text-color); font-size: 1.1rem; margin: 20px 0;">是否删除这个内容？</p>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" id="cancel-delete-btn">取消</button>
+                <button class="btn btn-confirm-del" id="confirm-delete-btn">确定删除</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="wall-preset-modal">
+        <div class="modal-content" style="height: auto; max-height: 80vh; display: flex; flex-direction: column;">
+            <span class="close-modal">&times;</span>
+            <h2 style="color:var(--main-color); margin-bottom:15px;"><i class="fas fa-save"></i> 肯定墙预设</h2>
+            <div style="margin-bottom: 15px;">
+                <button class="btn btn-full btn-func" id="save-current-preset-btn">
+                    <i class="fas fa-plus"></i> 将当前状态存为预设
+                </button>
+            </div>
+            <div style="text-align: left; color: var(--sub-color); font-size: 0.9rem; margin-bottom: 5px;">已保存的预设：</div>
+            <div id="preset-list" class="scrollable-list" style="background: rgba(0,0,0,0.03); border-radius: 12px; padding: 10px;"></div>
+        </div>
+    </div>
+
+    <!-- 全息记录仪 详情/编辑弹窗 -->
+    <div class="modal" id="recorder-detail-modal">
+        <div class="modal-content rec-detail-mode">
+            <span class="close-modal">&times;</span>
+            <h2 style="color:var(--main-color); margin-bottom:15px;">全息记录详情</h2>
+            <div class="rec-modal-split">
+                <div class="rec-modal-col">
+                    <label class="rec-modal-label">提问 (Question)</label>
+                    <textarea id="modal-rec-q-input" class="rec-modal-textarea" placeholder="输入问题..."></textarea>
+                </div>
+                <div class="rec-modal-col">
+                    <label class="rec-modal-label">回答 (Answer)</label>
+                    <textarea id="modal-rec-a-input" class="rec-modal-textarea" placeholder="输入回答..."></textarea>
+                </div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:auto;"> <!-- 修改 margin-top 为 auto 以确保按钮沉底 -->
+                <button class="btn btn-danger" id="delete-rec-btn" style="flex:1;">删除</button>
+                <button class="btn btn-full" id="save-rec-detail-btn" style="flex:2; margin-top:0;">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 日程管理弹窗 -->
+    <div class="modal" id="date-modal">
+        <div class="modal-content" style="height: auto;">
+            <span class="close-modal">&times;</span>
+            <h2 id="selected-date-title" style="color:var(--main-color); margin-bottom:15px;"></h2>
+            <div style="margin-bottom: 20px;">
+                <label style="color:var(--sub-color); font-size:0.9rem;">📝 今日待办清单</label>
+                <div style="display: flex; gap: 5px; margin: 10px 0;">
+                    <input type="text" id="todo-input" class="input-style" placeholder="输入待办事项...">
+                    <button class="btn" id="add-todo-btn" style="min-width: 60px;">+</button>
+                </div>
+                <div id="todo-list" style="max-height: 150px; overflow-y: auto; background: rgba(0,0,0,0.03); border-radius: 8px; padding: 5px;"></div>
+            </div>
+            <div style="background: rgba(255, 255, 255, 0.4); padding: 10px; border-radius: 10px; border: 1px dashed var(--sub-color); margin-top: auto;">
+                <label style="color:var(--main-color); font-size:0.9rem;"><i class="fas fa-clock"></i> 设置提醒</label>
+                <div style="display: flex; gap: 5px; margin-top: 5px; align-items: center;">
+                    <input type="number" id="reminder-days" class="input-style" value="3" style="width: 60px; text-align: center;">
+                    <span style="font-size: 0.9rem; color: var(--text-color);">天后提醒我：</span>
+                </div>
+                <input type="text" id="reminder-text" class="input-style" placeholder="例如：去健身" style="margin-top:5px;">
+            </div>
+            <button class="btn btn-full" id="save-date-info" style="margin-top: 15px;">保存日程</button>
+        </div>
+    </div>
+
+    <!-- 鼓励弹窗 -->
+    <div class="modal" id="encourage-modal">
+        <div class="modal-content" style="height: auto;">
+            <span class="close-modal">&times;</span>
+            <div style="font-size: 3rem; margin-bottom: 10px;">🌟</div>
+            <h2 style="color:var(--main-color); margin-bottom:15px;">太棒了！</h2>
+            <p style="font-size: 1.1rem; line-height: 1.6; color: var(--text-color);">今天也做得很好，请继续加油，你可以做好任何事！</p>
+            <button class="btn btn-full" onclick="$('encourage-modal').style.display='none'" style="margin-top:20px;">收到能量</button>
+        </div>
+    </div>
+
+    <div class="toast-popup" id="manifestation-toast"><h2>✨ 凡事发生必有利于我 ✨</h2></div>
+
+    <script>
+        // === IndexedDB 数据库管理核心 (无限存储的关键) ===
+        const idb = {
+            dbName: "BlueSpaceDB",
+            storeName: "images", // 保持原名以维护兼容性，实际也存储音频
+            db: null,
+            init: function() {
+                return new Promise((resolve, reject) => {
+                    const request = indexedDB.open(this.dbName, 1);
+                    request.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(this.storeName)) {
+                            db.createObjectStore(this.storeName);
+                        }
+                    };
+                    request.onsuccess = (e) => {
+                        this.db = e.target.result;
+                        resolve(this.db);
+                    };
+                    request.onerror = (e) => reject("DB Init Error");
+                });
+            },
+            saveImage: function(key, blob) {
+                return new Promise((resolve, reject) => {
+                    if(!this.db) return reject("DB not init");
+                    const tx = this.db.transaction(this.storeName, "readwrite");
+                    const store = tx.objectStore(this.storeName);
+                    store.put(blob, key);
+                    tx.oncomplete = () => resolve(key);
+                    tx.onerror = () => reject("Save Error");
+                });
+            },
+            getImage: function(key) {
+                return new Promise((resolve, reject) => {
+                    if(!this.db) return reject("DB not init");
+                    const tx = this.db.transaction(this.storeName, "readonly");
+                    const store = tx.objectStore(this.storeName);
+                    const req = store.get(key);
+                    req.onsuccess = () => resolve(req.result);
+                    req.onerror = () => reject("Get Error");
+                });
+            },
+            deleteImage: function(key) {
+                if(!this.db) return;
+                const tx = this.db.transaction(this.storeName, "readwrite");
+                tx.objectStore(this.storeName).delete(key);
+            }
+        };
+
+        const getSafeJSON = (key) => {
+            try { return JSON.parse(localStorage.getItem(key)) || []; } 
+            catch(e) { console.error('Error loading ' + key, e); return []; }
+        };
+
+        const DB = {
+            guides: getSafeJSON('guides'),
+            diary: getSafeJSON('diary'),
+            records: getSafeJSON('records'),
+            danmus: getSafeJSON('danmus'),
+            wallPresets: getSafeJSON('wallPresets'), 
+            calendar: JSON.parse(localStorage.getItem('calendar')) || {},
+            reminders: getSafeJSON('reminders'),
+            water: JSON.parse(localStorage.getItem('water')) || { count: 0, lastDate: '', streak: 0 },
+            wallBgKey: localStorage.getItem('wallBgKey') || '', 
+            globalBgKey: localStorage.getItem('globalBgKey') || '', 
+            focusData: JSON.parse(localStorage.getItem('focusData')) || { count: 0, blocks: [], lastDate: '' },
+            pomoSettings: JSON.parse(localStorage.getItem('pomoSettings')) || { focusVol: 100, breakVol: 100 },
+            mainTitle: localStorage.getItem('mainTitle') || "蓝蓝的小空间",
+            glassOpacity: localStorage.getItem('glassOpacity') || 0.9,
+            skinHex: localStorage.getItem('skinHex') || "#0288d1",
+            danmuOpacity: localStorage.getItem('danmuOpacity') || 1
+        };
+
+        const save = () => {
+            try {
+                localStorage.setItem('wallPresets', JSON.stringify(DB.wallPresets));
+                localStorage.setItem('guides', JSON.stringify(DB.guides));
+                localStorage.setItem('diary', JSON.stringify(DB.diary));
+                localStorage.setItem('records', JSON.stringify(DB.records));
+                localStorage.setItem('danmus', JSON.stringify(DB.danmus));
+                localStorage.setItem('calendar', JSON.stringify(DB.calendar));
+                localStorage.setItem('reminders', JSON.stringify(DB.reminders));
+                localStorage.setItem('water', JSON.stringify(DB.water));
+                localStorage.setItem('focusData', JSON.stringify(DB.focusData));
+                localStorage.setItem('pomoSettings', JSON.stringify(DB.pomoSettings)); 
+                localStorage.setItem('mainTitle', DB.mainTitle);
+                localStorage.setItem('glassOpacity', DB.glassOpacity);
+                localStorage.setItem('skinHex', DB.skinHex);
+                localStorage.setItem('danmuOpacity', DB.danmuOpacity);
+                localStorage.setItem('wallBgKey', DB.wallBgKey);
+                localStorage.setItem('globalBgKey', DB.globalBgKey);
+            } catch (e) {
+                console.error('Save failed:', e);
+                alert("⚠️ 设置保存失败，请检查浏览器设置。");
+            }
+        };
+
+        const $ = id => document.getElementById(id);
+        const showToast = () => { $('manifestation-toast').style.display = 'block'; setTimeout(() => $('manifestation-toast').style.display = 'none', 2000); };
+
+        function hexToHSL(H) {
+            let r = 0, g = 0, b = 0;
+            if (H.length == 4) {
+                r = "0x" + H[1] + H[1]; g = "0x" + H[2] + H[2]; b = "0x" + H[3] + H[3];
+            } else if (H.length == 7) {
+                r = "0x" + H[1] + H[2]; g = "0x" + H[3] + H[4]; b = "0x" + H[5] + H[6];
+            }
+            r /= 255; g /= 255; b /= 255;
+            let cmin = Math.min(r,g,b), cmax = Math.max(r,g,b), delta = cmax - cmin, h = 0, s = 0, l = 0;
+            if (delta == 0) h = 0;
+            else if (cmax == r) h = ((g - b) / delta) % 6;
+            else if (cmax == g) h = (b - r) / delta + 2;
+            else h = (r - g) / delta + 4;
+            h = Math.round(h * 60);
+            if (h < 0) h += 360;
+            l = (cmax + cmin) / 2;
+            s = delta == 0 ? 0 : delta / (1 - Math.abs(2 * l - 1));
+            s = +(s * 100).toFixed(1);
+            l = +(l * 100).toFixed(1);
+            return { h, s, l };
+        }
+
+        let timer = null, timeLeft = 0, endTime = 0, timerMode = 'focus', timerDuration = 25 * 60;
+        let focusSound = new Audio(), breakSound = new Audio();
+        let pendingDelete = null; 
+        let currentEditingIndex = -1; 
+        let currentRecIndex = -1; // 全息记录仪当前编辑索引
+
+        // 优化压缩并存入 IndexedDB
+        async function compressAndSaveImageToDB(file, type) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        const maxSize = 1920; 
+                        if (width > height) {
+                            if (width > maxSize) { height *= maxSize / width; width = maxSize; }
+                        } else {
+                            if (height > maxSize) { width *= maxSize / height; height = maxSize; }
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        canvas.toBlob(async (blob) => {
+                            const key = `img_${type}_${Date.now()}`;
+                            await idb.saveImage(key, blob);
+                            resolve(key);
+                        }, 'image/jpeg', 0.7); 
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // 从DB加载图片并显示
+        async function loadImageFromDB(key, element, isBody = false) {
+            if(!key) {
+                if(!isBody) element.querySelector('.wall-placeholder').style.display = 'block';
+                element.style.backgroundImage = '';
+                return;
+            }
+            try {
+                const blob = await idb.getImage(key);
+                if (blob) {
+                    const url = URL.createObjectURL(blob);
+                    element.style.backgroundImage = `url(${url})`;
+                    if(!isBody) element.querySelector('.wall-placeholder').style.display = 'none';
+                }
+            } catch (e) { console.error("Load img fail", e); }
+        }
+
+        function applySkin(hex) {
+            DB.skinHex = hex;
+            $('skin-picker').value = hex;
+            try {
+                const hsl = hexToHSL(hex);
+                document.documentElement.style.setProperty('--skin-h', hsl.h);
+                document.documentElement.style.setProperty('--skin-s', hsl.s + '%');
+                updateWaterUI();
+                updatePomoCircle();
+                updateTimeline();
+                save();
+            } catch (e) { console.error("Skin apply failed:", e); }
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await idb.init(); 
+
+            initEventListeners();
+            applySkin(DB.skinHex);
+            $('skin-picker').addEventListener('input', (e) => applySkin(e.target.value));
+
+            checkReminders(); checkDailyReset();
+            
+            $('main-title-input').value = DB.mainTitle;
+            $('main-title-input').addEventListener('blur', (e) => { DB.mainTitle = e.target.value; save(); });
+            
+            if(DB.globalBgKey) loadImageFromDB(DB.globalBgKey, document.body, true);
+            
+            $('global-bg-upload').onchange = async (e) => {
+                const f = e.target.files[0];
+                if(f) {
+                    if(DB.globalBgKey) idb.deleteImage(DB.globalBgKey); 
+                    const key = await compressAndSaveImageToDB(f, 'global');
+                    DB.globalBgKey = key;
+                    loadImageFromDB(key, document.body, true);
+                    save();
+                }
+            };
+
+            const setOpacity = (val) => document.documentElement.style.setProperty('--glass-opacity', val);
+            $('opacity-slider').value = DB.glassOpacity;
+            setOpacity(DB.glassOpacity);
+            $('opacity-slider').addEventListener('input', (e) => {
+                DB.glassOpacity = e.target.value;
+                setOpacity(DB.glassOpacity);
+                save();
+            });
+
+            setDanmuOpacity(DB.danmuOpacity);
+            $('danmu-opacity-slider').value = DB.danmuOpacity;
+            $('danmu-opacity-slider').addEventListener('input', (e) => {
+                setDanmuOpacity(e.target.value);
+            });
+
+            initWallDanmuAnimation();
+            initWall(); 
+            initCalendar();
+            updateWaterUI(); $('water-trigger').onclick = addWater;
+            initPomodoro();
+
+            document.querySelectorAll('.close-modal').forEach(b => b.onclick = closeModals);
+            window.onclick = e => { if(e.target.classList.contains('modal')) closeModals(); };
+        });
+
+        function setDanmuOpacity(val) {
+            DB.danmuOpacity = val;
+            document.documentElement.style.setProperty('--danmu-opacity', val);
+            save();
+        }
+
+        function initEventListeners() {
+            renderGuides(); renderDiary(); renderRecorderPreview();
+            
+            $('new-guide-btn').onclick = () => $('new-guide-modal').style.display = 'flex';
+            $('save-new-guide').onclick = () => { 
+                if($('new-guide-title').value){ 
+                    DB.guides.push({title:$('new-guide-title').value, content:$('new-guide-content').value}); 
+                    save(); renderGuides(); closeModals(); 
+                    $('new-guide-title').value=''; $('new-guide-content').value=''; 
+                }
+            };
+            
+            $('open-diary-modal-btn').onclick = () => $('new-diary-modal').style.display = 'flex';
+            $('save-new-diary').onclick = () => { 
+                if($('new-diary-title').value){ 
+                    DB.diary.unshift({title:$('new-diary-title').value, content:$('new-diary-content').value, date:new Date().toLocaleDateString()}); 
+                    save(); renderDiary(); closeModals(); showToast(); 
+                    $('new-diary-title').value=''; $('new-diary-content').value=''; 
+                }
+            };
+            
+            // 全息记录仪新逻辑
+            $('open-new-rec-modal').onclick = () => openRecModal(-1);
+            $('save-rec-detail-btn').onclick = saveRecDetail;
+            $('delete-rec-btn').onclick = () => {
+                if(currentRecIndex > -1) {
+                    tryDelRec(null, currentRecIndex);
+                } else {
+                    closeModals(); // 如果是新建状态直接关闭
+                }
+            };
+
+            $('cancel-delete-btn').onclick = () => { 
+                $('confirm-modal').style.display = 'none'; 
+                pendingDelete = null; 
+            };
+            $('confirm-delete-btn').onclick = executeDelete;
+
+            $('guide-edit-btn').onclick = () => {
+                $('modal-title').style.display = 'none'; $('modal-content').style.display = 'none'; $('guide-edit-btn').style.display = 'none'; 
+                $('modal-title-edit').style.display = 'block'; $('modal-content-edit').style.display = 'block'; $('guide-save-edit-btn').style.display = 'block';
+                $('modal-title-edit').value = DB.guides[currentEditingIndex].title; $('modal-content-edit').value = DB.guides[currentEditingIndex].content;
+            };
+            
+            $('guide-save-edit-btn').onclick = () => {
+                if(currentEditingIndex > -1) {
+                    DB.guides[currentEditingIndex].title = $('modal-title-edit').value; DB.guides[currentEditingIndex].content = $('modal-content-edit').value;
+                    save(); renderGuides(); showGuide(currentEditingIndex); 
+                }
+            };
+
+            $('diary-edit-btn').onclick = () => {
+                $('diary-detail-title').style.display = 'none'; $('diary-detail-content').style.display = 'none'; $('diary-edit-btn').style.display = 'none';
+                $('diary-title-edit').style.display = 'block'; $('diary-content-edit').style.display = 'block'; $('diary-save-edit-btn').style.display = 'block';
+                $('diary-title-edit').value = DB.diary[currentEditingIndex].title; $('diary-content-edit').value = DB.diary[currentEditingIndex].content;
+            };
+            
+            $('diary-save-edit-btn').onclick = () => {
+                if(currentEditingIndex > -1) {
+                    DB.diary[currentEditingIndex].title = $('diary-title-edit').value; DB.diary[currentEditingIndex].content = $('diary-content-edit').value;
+                    save(); renderDiary(); showDiary(currentEditingIndex); 
+                }
+            };
+        }
+
+        function closeModals() { 
+            document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); 
+            pendingDelete = null;
+        }
+
+        function renderGuides(){ 
+            $('guide-list').innerHTML = DB.guides.map((g,i) => `
+                <div class="list-item" onclick="showGuide(${i})">
+                    <strong>${g.title}</strong>
+                    <i class="fas fa-trash-alt delete-icon" onclick="tryDelGuide(event,${i})"></i>
+                </div>
+            `).join(''); 
+        }
+
+        function showGuide(i){ 
+            currentEditingIndex = i;
+            $('modal-title').style.display = 'block'; $('modal-title').innerText=DB.guides[i].title; 
+            $('modal-content').style.display = 'block'; $('modal-content').innerText=DB.guides[i].content; 
+            $('guide-edit-btn').style.display = 'block';
+            $('modal-title-edit').style.display = 'none'; $('modal-content-edit').style.display = 'none'; $('guide-save-edit-btn').style.display = 'none';
+            $('guide-modal').style.display='flex'; 
+        }
+
+        function renderDiary(){ 
+            $('diary-list').innerHTML = DB.diary.map((d,i) => `
+                <div class="list-item" onclick="showDiary(${i})">
+                    <div class="diary-title">${d.title}</div>
+                    <div class="diary-preview">${d.date} | ${d.content.substr(0,15)}...</div>
+                    <i class="fas fa-trash-alt delete-icon" onclick="tryDelDiary(event,${i})"></i>
+                </div>
+            `).join(''); 
+        }
+
+        function showDiary(i){ 
+            currentEditingIndex = i;
+            $('diary-detail-title').style.display = 'block'; $('diary-detail-title').innerText=DB.diary[i].title; 
+            $('diary-detail-content').style.display = 'block'; $('diary-detail-content').innerText=DB.diary[i].content; 
+            $('diary-detail-date').innerText=DB.diary[i].date; 
+            $('diary-edit-btn').style.display = 'block';
+            $('diary-title-edit').style.display = 'none'; $('diary-content-edit').style.display = 'none'; $('diary-save-edit-btn').style.display = 'none';
+            $('diary-detail-modal').style.display='flex'; 
+        }
+        
+        // 全息记录仪新逻辑：渲染预览列表
+        function renderRecorderPreview(){ 
+            $('rec-preview-list').innerHTML = DB.records.map((r,i) => `
+                <div class="rec-preview-card" onclick="openRecModal(${i})">
+                    <div class="rec-prev-line">
+                        <span class="rec-tag rec-q-tag">问</span> ${r.q ? r.q.substr(0,15) + (r.q.length>15?'...':'') : '...'}
+                    </div>
+                    <div class="rec-divider"></div>
+                    <div class="rec-prev-line">
+                        <span class="rec-tag rec-a-tag">答</span> ${r.a ? r.a.substr(0,15) + (r.a.length>15?'...':'') : '...'}
+                    </div>
+                    <i class="fas fa-trash-alt delete-icon" onclick="tryDelRec(event,${i})"></i>
+                </div>
+            `).join(''); 
+        }
+
+        function openRecModal(index) {
+            currentRecIndex = index;
+            if(index > -1) {
+                // 编辑现有
+                $('modal-rec-q-input').value = DB.records[index].q || '';
+                $('modal-rec-a-input').value = DB.records[index].a || '';
+                $('delete-rec-btn').style.display = 'block';
+            } else {
+                // 新建
+                $('modal-rec-q-input').value = '';
+                $('modal-rec-a-input').value = '';
+                $('delete-rec-btn').style.display = 'none';
+            }
+            $('recorder-detail-modal').style.display = 'flex';
+        }
+
+        function saveRecDetail() {
+            const q = $('modal-rec-q-input').value;
+            const a = $('modal-rec-a-input').value;
+            if(!q && !a) return; // 空内容不保存
+
+            if(currentRecIndex > -1) {
+                DB.records[currentRecIndex] = { q, a };
+            } else {
+                DB.records.push({ q, a });
+            }
+            save();
+            renderRecorderPreview();
+            closeModals();
+        }
+
+        window.tryDelGuide = function(e, i) { if(e)e.stopPropagation(); pendingDelete = { type: 'guide', index: i }; $('confirm-modal').style.display = 'flex'; };
+        window.tryDelDiary = function(e, i) { if(e)e.stopPropagation(); pendingDelete = { type: 'diary', index: i }; $('confirm-modal').style.display = 'flex'; };
+        window.tryDelRec = function(e, i) { if(e)e.stopPropagation(); pendingDelete = { type: 'rec', index: i }; $('confirm-modal').style.display = 'flex'; };
+
+        function executeDelete() {
+            if (!pendingDelete) return;
+            if (pendingDelete.type === 'guide') { DB.guides.splice(pendingDelete.index, 1); renderGuides(); } 
+            else if (pendingDelete.type === 'diary') { DB.diary.splice(pendingDelete.index, 1); renderDiary(); } 
+            else if (pendingDelete.type === 'rec') { DB.records.splice(pendingDelete.index, 1); renderRecorderPreview(); }
+            save(); closeModals();
+        }
+
+        /* === 肯定墙核心改进逻辑 === */
+        let danmuTracks = new Array(10).fill(0); 
+
+        function initWall() {
+            if(DB.wallBgKey) loadImageFromDB(DB.wallBgKey, $('wall-display'));
+            
+            $('wall-display').onclick = (e) => { if(!e.target.classList.contains('danmu')) $('bg-upload').click(); };
+            
+            $('bg-upload').onchange = async (e) => { 
+                const f=e.target.files[0]; 
+                if(f){ 
+                    const key = await compressAndSaveImageToDB(f, 'wall');
+                    DB.wallBgKey = key;
+                    loadImageFromDB(key, $('wall-display'));
+                    save(); 
+                }
+            };
+
+            const sendAction = () => { 
+                const t=$('danmu-input').value; 
+                if(t){ DB.danmus.push(t); save(); addDanmu(t); $('danmu-input').value=''; }
+            };
+
+            $('send-danmu').onclick = sendAction;
+            $('danmu-input').addEventListener('keypress', (e) => {
+                if(e.key === 'Enter') sendAction();
+            });
+
+            $('clear-danmu-btn').onclick = () => {
+                if(confirm("确定要清除当前屏幕上的所有弹幕吗？")) {
+                    if(confirm("⚠️ 再次确认：此操作不可撤销，确定清空？")) {
+                        DB.danmus = [];
+                        save();
+                        $('danmu-container').innerHTML = '';
+                        alert("弹幕已清空。");
+                    }
+                }
+            };
+
+            $('manage-presets-btn').onclick = () => {
+                renderPresets();
+                $('wall-preset-modal').style.display = 'flex';
+            };
+
+            $('save-current-preset-btn').onclick = saveCurrentPreset;
+        }
+
+        function initWallDanmuAnimation() { $('danmu-container').innerHTML = ''; DB.danmus.forEach(t => addDanmu(t)); }
+
+        function addDanmu(text) {
+            const el = document.createElement('div'); el.className = 'danmu'; el.innerText = text;
+            const trackHeight = 35; const totalTracks = 8; const now = Date.now();
+            let availableIndices = [];
+            danmuTracks.forEach((lastTime, idx) => { if (idx < totalTracks && (now - lastTime > 2500)) availableIndices.push(idx); });
+            let selectedTrackIndex = 0;
+            if (availableIndices.length > 0) selectedTrackIndex = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+            else {
+                let minTime = Infinity;
+                danmuTracks.forEach((t, i) => { if (i < totalTracks && t < minTime) { minTime = t; selectedTrackIndex = i; } });
+            }
+            danmuTracks[selectedTrackIndex] = now;
+            el.style.top = (selectedTrackIndex * trackHeight + 10) + 'px';
+            el.style.animationDuration = (Math.random() * 5 + 8) + 's';
+            el.onclick = (e) => { e.stopPropagation(); if(confirm('删除这个弹幕吗？')){ el.remove(); DB.danmus=DB.danmus.filter(t=>t!==text); save(); }};
+            $('danmu-container').appendChild(el);
+        }
+
+        // === 预设系统逻辑 (结合IndexedDB) ===
+        function renderPresets() {
+            const list = $('preset-list');
+            list.innerHTML = '';
+            if (DB.wallPresets.length === 0) {
+                list.innerHTML = '<div style="padding:20px; text-align:center; color:#999;">暂无预设</div>';
+                return;
+            }
+            DB.wallPresets.forEach((p, index) => {
+                const item = document.createElement('div');
+                item.className = 'preset-item';
+                item.innerHTML = `
+                    <div class="preset-info">
+                        <div class="preset-name">${p.name}</div>
+                        <div class="preset-desc">包含 ${p.danmus.length} 条弹幕</div>
+                    </div>
+                    <div class="preset-actions">
+                        <button class="btn btn-mini btn-func" onclick="loadPreset(${index})">加载</button>
+                        <button class="btn btn-mini btn-danger" onclick="deletePreset(${index})">删除</button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        async function saveCurrentPreset() {
+            const name = prompt("请输入预设名称（例如：早晨冥想）：");
+            if (!name) return;
+            let presetBgKey = '';
+            if (DB.wallBgKey) {
+                try {
+                    const currentBlob = await idb.getImage(DB.wallBgKey);
+                    if(currentBlob) {
+                        const newKey = `img_preset_${Date.now()}`;
+                        await idb.saveImage(newKey, currentBlob);
+                        presetBgKey = newKey;
+                    }
+                } catch(e) { console.error("Failed to copy image for preset", e); }
+            }
+            const newPreset = { name: name, bgKey: presetBgKey, danmus: [...DB.danmus] };
+            DB.wallPresets.push(newPreset);
+            save(); renderPresets(); alert("预设保存成功！");
+        }
+
+        window.loadPreset = function(index) {
+            if(confirm("确定加载此预设吗？这将覆盖当前肯定墙的内容。")) {
+                const p = DB.wallPresets[index];
+                DB.wallBgKey = p.bgKey; 
+                loadImageFromDB(DB.wallBgKey, $('wall-display')); 
+                DB.danmus = [...p.danmus];
+                save(); initWallDanmuAnimation();
+                $('wall-preset-modal').style.display = 'none';
+                alert(`已加载预设：${p.name}`);
+            }
+        };
+
+        window.deletePreset = function(index) {
+            if(confirm("确定删除此预设吗？")) {
+                DB.wallPresets.splice(index, 1);
+                save(); renderPresets();
+            }
+        };
+
+        /* === 日历逻辑 === */
+        let curY=new Date().getFullYear(), curM=new Date().getMonth(), editDate=null;
+        let tempTodos = []; 
+
+        function initCalendar() {
+            renderCal(curY, curM);
+            $('prev-month').onclick = () => { if(--curM<0){ curM=11; curY--; } renderCal(curY, curM); };
+            $('next-month').onclick = () => { if(++curM>11){ curM=0; curY++; } renderCal(curY, curM); };
+            $('add-todo-btn').onclick = () => { const t = $('todo-input').value; if(t) { tempTodos.push({text: t, done: false}); renderTodos(); $('todo-input').value=''; }};
+            $('todo-input').onkeypress = (e) => { if(e.key === 'Enter') $('add-todo-btn').click(); };
+        }
+
+        function renderCal(y, m) {
+            $('cal-month-year').innerText = `${y}年 ${m+1}月`;
+            const con=$('calendar-days'); con.innerHTML='';
+            const first=new Date(y, m, 1).getDay(); const days=new Date(y, m+1, 0).getDate(); const today=new Date().toLocaleDateString();
+            for(let i=0; i<first; i++) con.appendChild(document.createElement('div'));
+            for(let i=1; i<=days; i++) {
+                const dKey = new Date(y, m, i).toLocaleDateString();
+                const cell = document.createElement('div'); cell.className = 'cal-cell'; cell.innerText = i;
+                if(dKey === today) cell.classList.add('today');
+                if(DB.calendar[dKey] && (DB.calendar[dKey].todos?.length > 0 || DB.calendar[dKey].reminder)) cell.classList.add('has-data');
+                cell.onclick = () => openDateModal(dKey);
+                con.appendChild(cell);
+            }
+        }
+
+        function openDateModal(dateStr) {
+            editDate = dateStr;
+            $('selected-date-title').innerText = dateStr;
+            const data = DB.calendar[dateStr] || { todos: [], reminder: '' };
+            tempTodos = JSON.parse(JSON.stringify(data.todos || [])); 
+            renderTodos();
+            $('reminder-text').value = '';
+            $('date-modal').style.display = 'flex';
+        }
+
+        function renderTodos() {
+            $('todo-list').innerHTML = tempTodos.map((t, i) => `
+                <div class="todo-item ${t.done ? 'done' : ''}">
+                    <input type="checkbox" class="todo-checkbox" ${t.done ? 'checked' : ''} onchange="toggleTodo(${i})">
+                    <span class="todo-text">${t.text}</span>
+                    <i class="fas fa-times" style="color:var(--sub-color); cursor:pointer;" onclick="removeTodo(${i})"></i>
+                </div>
+            `).join('');
+        }
+        
+        window.toggleTodo = (i) => { 
+            tempTodos[i].done = !tempTodos[i].done; 
+            renderTodos(); 
+            // 检查是否全部完成以给予正反馈
+            if(tempTodos.length > 0 && tempTodos.every(t => t.done)) {
+                setTimeout(() => {
+                    $('encourage-modal').style.display = 'flex';
+                }, 300);
+            }
+        };
+        window.removeTodo = (i) => { tempTodos.splice(i, 1); renderTodos(); };
+
+        $('save-date-info').onclick = () => {
+            const rem = $('reminder-text').value;
+            const days = parseInt($('reminder-days').value) || 3;
+            
+            if(!DB.calendar[editDate]) DB.calendar[editDate] = {};
+            DB.calendar[editDate].todos = tempTodos;
+            
+            // 改进的提醒逻辑
+            if(rem) {
+                // 1. 计算目标日期
+                const d = new Date(); // 默认为从"今天"算起，或者应该从"选中日期"算起？通常是"设置时的今天"
+                d.setDate(d.getDate() + days); 
+                const targetStr = d.toLocaleDateString();
+                
+                // 2. 加入提醒队列
+                DB.reminders.push({ target: targetStr, text: rem });
+                
+                // 3. 自动加入目标日期的待办
+                if(!DB.calendar[targetStr]) DB.calendar[targetStr] = { todos: [] };
+                if(!DB.calendar[targetStr].todos) DB.calendar[targetStr].todos = [];
+                DB.calendar[targetStr].todos.push({ text: `🔔 ${rem}`, done: false });
+                
+                alert(`设置成功！\n将于 ${targetStr} 提醒您：${rem}\n已自动添加到该日待办。`);
+            }
+            save(); renderCal(curY, curM); $('date-modal').style.display = 'none';
+        };
+
+        function checkReminders() {
+            const today = new Date().toLocaleDateString();
+            const active = [];
+            DB.reminders.forEach(r => { 
+                if(r.target === today) {
+                    alert(`🔔 今日提醒：${r.text}`); 
+                    // 提醒过后不加入active，即删除
+                } else {
+                    active.push(r); 
+                }
+            });
+            if(active.length !== DB.reminders.length) { DB.reminders = active; save(); }
+        }
+
+        function checkDailyReset() {
+            const today = new Date().toLocaleDateString();
+            if(DB.water.lastDate !== today) { DB.water.count=0; DB.water.lastDate=today; save(); }
+            if(DB.focusData.lastDate !== today) { DB.focusData.count = 0; DB.focusData.blocks = []; DB.focusData.lastDate = today; save(); }
+        }
+
+        function updateWaterUI() { 
+            const p=(DB.water.count/8)*100; 
+            const mainC = getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim();
+            const grad = `conic-gradient(${mainC || '#0288d1'} 0% ${p}%, #eee ${p}% 100%)`;
+            $('water-trigger').style.background = grad;
+            $('water-count').innerText=DB.water.count; 
+            $('water-streak').innerText=DB.water.streak; 
+        }
+        function addWater() { if(DB.water.count<8){ DB.water.count++; if(DB.water.count===8){ alert("🌊 达标！"); DB.water.streak++; } save(); updateWaterUI(); } }
+
+        // === 番茄钟逻辑 ===
+        async function initPomodoro() {
+            updateTimerDisplay(); updateTimeline(); $('focus-count').innerText = DB.focusData.count;
+            const volFocus = DB.pomoSettings.focusVol;
+            const volBreak = DB.pomoSettings.breakVol;
+            $('vol-focus').value = volFocus;
+            $('vol-break').value = volBreak;
+            focusSound.volume = volFocus / 100;
+            breakSound.volume = volBreak / 100;
+
+            try {
+                const fb = await idb.getImage('custom_audio_focus');
+                if(fb) focusSound.src = URL.createObjectURL(fb);
+                const bb = await idb.getImage('custom_audio_break');
+                if(bb) breakSound.src = URL.createObjectURL(bb);
+                checkPomoStatus();
+            } catch(e) { console.error("Audio load error", e); }
+
+            $('vol-focus').oninput = (e) => {
+                const v = e.target.value;
+                focusSound.volume = v / 100;
+                DB.pomoSettings.focusVol = v;
+                save();
+            };
+            $('vol-break').oninput = (e) => {
+                const v = e.target.value;
+                breakSound.volume = v / 100;
+                DB.pomoSettings.breakVol = v;
+                save();
+            };
+
+            $('start-timer').onclick = startPomo; 
+            $('pause-timer').onclick = pausePomo; 
+            $('reset-timer').onclick = resetPomo;
+            
+            $('sound-focus').onchange = async (e) => { 
+                const f=e.target.files[0]; 
+                if(f) {
+                    focusSound.src = URL.createObjectURL(f);
+                    await idb.saveImage('custom_audio_focus', f); 
+                    checkPomoStatus();
+                }
+            };
+            $('sound-break').onchange = async (e) => { 
+                const f=e.target.files[0]; 
+                if(f) {
+                    breakSound.src = URL.createObjectURL(f);
+                    await idb.saveImage('custom_audio_break', f);
+                    checkPomoStatus();
+                }
+            };
+        }
+
+        function checkPomoStatus() {
+            if (focusSound.src && breakSound.src) {
+                $('sound-status').style.display = 'flex';
+            }
+        }
+
+        function startPomo() {
+            if(timer) return;
+            if(timeLeft === 0 || timeLeft === undefined) {
+                const focusMin = parseInt($('focus-time-in').value);
+                const breakMin = parseInt($('break-time-in').value);
+                timerDuration = (timerMode === 'focus' ? focusMin : breakMin) * 60;
+                timeLeft = timerDuration;
+            }
+            endTime = Date.now() + timeLeft * 1000;
+            $('timer-status').innerText = timerMode === 'focus' ? '专注中...' : '休息中...';
+            timer = setInterval(() => {
+                const now = Date.now();
+                timeLeft = Math.ceil((endTime - now) / 1000);
+                if(timeLeft <= 0) {
+                    timeLeft = 0;
+                    updateTimerDisplay();
+                    updatePomoCircle(100); 
+                    clearInterval(timer);
+                    timer = null;
+                    pomoComplete();
+                } else {
+                    updateTimerDisplay();
+                    updatePomoCircle();
+                }
+            }, 1000);
+        }
+
+        function pausePomo() { clearInterval(timer); timer = null; $('timer-status').innerText = '已暂停'; }
+        
+        function resetPomo() { 
+            clearInterval(timer); timer = null; timerMode = 'focus'; timeLeft = 0; 
+            updatePomoCircle(0); 
+            $('timer-display').innerText = $('focus-time-in').value + ":00"; 
+            $('timer-status').innerText = '准备专注'; 
+            const mainC = getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim();
+            $('pomo-circle').style.background = `conic-gradient(${mainC || '#0288d1'} 0% 0%, #eee 0% 100%)`; 
+        }
+
+        function updateTimerDisplay() { 
+            const m = Math.floor(timeLeft / 60).toString().padStart(2, '0'); 
+            const s = (timeLeft % 60).toString().padStart(2, '0'); 
+            $('timer-display').innerText = `${m}:${s}`; 
+        }
+        
+        function updatePomoCircle(percentOverride) {
+            let percent; if(percentOverride !== undefined) percent = percentOverride; else percent = ((timerDuration - timeLeft) / timerDuration) * 100;
+            const mainC = getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim();
+            const color = timerMode === 'focus' ? (mainC || '#0288d1') : '#4caf50'; 
+            $('pomo-circle').style.background = `conic-gradient(${color} 0% ${percent}%, #eee ${percent}% 100%)`;
+        }
+
+        function pomoComplete() {
+            if(timerMode === 'focus') {
+                DB.focusData.count++; $('focus-count').innerText = DB.focusData.count;
+                const durationMin = parseInt($('focus-time-in').value);
+                const end = new Date(); const start = new Date(end.getTime() - durationMin * 60000);
+                DB.focusData.blocks.push({ sh: start.getHours(), sm: start.getMinutes(), dur: durationMin });
+                save(); updateTimeline();
+                timerMode = 'break';
+                timeLeft = parseInt($('break-time-in').value) * 60;
+                if(breakSound.src) breakSound.play().catch(e => console.log("Auto-play prevented", e));
+                else console.log("Entering break mode");
+                startPomo();
+            } else {
+                if(focusSound.src) focusSound.play();
+                else alert("🎵 休息结束！");
+                setTimeout(() => {
+                    if(confirm("休息结束！是否开始新一轮专注？")) { timerMode = 'focus'; timeLeft = 0; startPomo(); } 
+                    else resetPomo(); 
+                }, 100);
+            }
+        }
+
+        function updateTimeline() {
+            const container = $('timeline-blocks'); container.innerHTML = '';
+            const mainC = getComputedStyle(document.documentElement).getPropertyValue('--main-color').trim();
+            DB.focusData.blocks.forEach(b => {
+                const startTotalMin = b.sh * 60 + b.sm;
+                const leftPercent = (startTotalMin / 1440) * 100;
+                const widthPercent = (b.dur / 1440) * 100;
+                const div = document.createElement('div'); 
+                div.className = 'timeline-bar-overlay'; 
+                div.style.left = leftPercent + '%'; div.style.width = widthPercent + '%';
+                div.style.background = mainC || '#0288d1'; 
+                container.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>
